@@ -967,3 +967,5 @@ if (!process.env.VERCEL) {
     console.log(`TradePulse Web running on http://localhost:${PORT}`);
   });
 }
+
+export default handleRequest;
