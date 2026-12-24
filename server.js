@@ -208,7 +208,7 @@ function ensureDefaultMt5(userId) {
   return acc;
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   try {
     const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     const pathname = urlObj.pathname;
@@ -959,8 +959,11 @@ const server = http.createServer(async (req, res) => {
     console.error('[TradePulse Error]', err);
     sendJson(res, 500, { error: err.message || 'Terjadi kesalahan pada server.' });
   }
-});
+}
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`TradePulse Web running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`TradePulse Web running on http://localhost:${PORT}`);
+  });
+}
