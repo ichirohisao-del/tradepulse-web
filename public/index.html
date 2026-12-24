@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradePulse — Trading Journal & Social Signal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    /* Light Mode overrides */
+    html:not(.dark) body { background-color: #f1f5f9; color: #0f172a; }
+    html:not(.dark) .bg-slate-950 { background-color: #f1f5f9 !important; }
+    html:not(.dark) .bg-slate-950\/85 { background-color: rgba(248, 250, 252, 0.92) !important; }
+    html:not(.dark) .bg-slate-950\/70,
+    html:not(.dark) .bg-slate-950\/60,
+    html:not(.dark) .bg-slate-950\/50,
+    html:not(.dark) .bg-slate-950\/40 { background-color: #f8fafc !important; }
+    html:not(.dark) .bg-slate-900,
+    html:not(.dark) .bg-slate-900\/95,
+    html:not(.dark) .bg-slate-900\/90 { background-color: #ffffff !important; }
+    html:not(.dark) .bg-slate-800,
+    html:not(.dark) .bg-slate-800\/80 { background-color: #e2e8f0 !important; }
+    html:not(.dark) .border-slate-800,
+    html:not(.dark) .border-slate-800\/80,
+    html:not(.dark) .border-slate-700 { border-color: #cbd5e1 !important; }
+    html:not(.dark) .text-white { color: #0f172a !important; }
+    html:not(.dark) .text-slate-100,
+    html:not(.dark) .text-slate-200 { color: #1e293b !important; }
+    html:not(.dark) .text-slate-300 { color: #334155 !important; }
+    html:not(.dark) .text-slate-400 { color: #475569 !important; }
+    html:not(.dark) .bg-indigo-600.text-white,
+    html:not(.dark) .bg-emerald-600.text-white,
+    html:not(.dark) .bg-gradient-to-br.text-white { color: #ffffff !important; }
+    html:not(.dark) input,
+    html:not(.dark) select,
+    html:not(.dark) textarea { background-color: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <!-- ==================== LOGIN SCREEN (USERNAME & PASSWORD ONLY) ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6">
+      <div class="flex flex-col items-center text-center space-y-2.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center font-bold text-lg text-white shadow-lg shadow-indigo-500/25">
+          TP
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">TradePulse</h1>
+          <p class="text-xs text-slate-400">Trading Journal &amp; Social Signal</p>
+        </div>
+      </div>
+
+      <div id="login-error" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-medium text-slate-300 mb-1.5">Username</label>
+          <input id="login-username" type="text" autocomplete="username" placeholder="Contoh: arif_fx atau @arif_fx" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500 transition" required />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500 transition" required />
+        </div>
+        <button id="login-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition">
+          Masuk ke TradePulse
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-800/80 text-center space-y-1">
+        <p class="text-[11px] text-slate-400">🔒 Tidak ada pendaftaran publik.</p>
+        <p class="text-[11px] text-slate-500">Pembuatan akun baru hanya dapat dilakukan oleh <span class="text-amber-400 font-semibold">Owner</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-60 md:fixed md:inset-y-0 bg-slate-900/90 border-r border-slate-800 p-4 z-30">
+      <div class="flex items-center gap-2.5 px-2 py-2 mb-6">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">TP</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">TradePulse</h1>
+          <p class="text-[11px] text-slate-400">Journal &amp; Signal</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 space-y-1.5" id="desktop-nav"></nav>
+
+      <div class="pt-4 border-t border-slate-800 space-y-2">
+        <button id="sidebar-owner-btn" onclick="navigate('owner')" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition">
+          <span>👑</span><span>Owner Panel</span>
+        </button>
+        <div class="flex items-center justify-between gap-2 px-2 py-1.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-semibold text-white shrink-0">TP</div>
+            <div class="min-w-0">
+              <p id="sidebar-username" class="text-xs font-semibold truncate">@user</p>
+              <p id="sidebar-role-badge" class="text-[10px] text-emerald-400 truncate">Member</p>
+            </div>
+          </div>
+          <button onclick="handleLogout()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 text-xs transition" title="Keluar / Logout">⎋</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="flex-1 md:pl-60 flex flex-col min-h-screen pb-20 md:pb-8">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center font-bold text-xs text-white">TP</div>
+          <div>
+            <h2 id="page-title" class="text-base font-bold tracking-tight">Feed</h2>
+            <p id="page-subtitle" class="text-[11px] text-slate-400 hidden sm:block">Postingan komunitas &amp; sinyal terverifikasi</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="mode-switch-btn" onclick="toggleOwnerMode()" class="hidden px-2.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
+            <span id="mode-switch-icon">👑</span>
+            <span id="mode-switch-label" class="hidden sm:inline">Mode Owner</span>
+          </button>
+          <button onclick="toggleTheme()" class="p-2 rounded-full bg-slate-900 border border-slate-800 text-xs hover:bg-slate-800 transition" title="Ganti Tema">
+            <span id="theme-icon">☀️</span>
+          </button>
+          <button onclick="navigate('profile')" class="px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-xs font-semibold text-amber-300 flex items-center gap-1 hover:bg-amber-500/20 transition">
+            <span>💰</span><span id="header-wallet-balance">$0.00</span>
+          </button>
+          <button id="header-owner-btn" onclick="navigate('owner')" class="hidden md:hidden p-2 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs" title="Owner Panel">👑</button>
+          <button onclick="handleLogout()" class="md:hidden p-2 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 hover:text-rose-400 transition" title="Logout">⎋</button>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-4xl mx-auto p-4 space-y-5">
+
+        <!-- 1. FEED VIEW -->
+        <section id="view-feed" class="space-y-4">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="switchFeedTab('foryou')" data-feed-tab="foryou" class="feed-tab px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">Untuk Anda</button>
+            <button onclick="switchFeedTab('following')" data-feed-tab="following" class="feed-tab px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap transition">Mengikuti</button>
+            <button onclick="switchFeedTab('signals')" data-feed-tab="signals" class="feed-tab px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap transition">Sinyal Trading</button>
+          </div>
+          <div id="feed-signals-box" class="space-y-3"></div>
+          <button onclick="openModal('post-modal')" class="fixed bottom-24 right-4 md:bottom-8 md:right-8 px-4 py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-xl shadow-indigo-600/30 flex items-center gap-2 z-20 transition">
+            <span>＋</span><span class="hidden sm:inline">Buat Post / Sinyal</span>
+          </button>
+        </section>
+
+        <!-- 2. JOURNAL VIEW -->
+        <section id="view-journal" class="hidden space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="switchJournalTab('overview')" data-j-tab="overview" class="j-tab px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white text-center transition">Ringkasan</button>
+            <button onclick="switchJournalTab('positions')" data-j-tab="positions" class="j-tab px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 text-center transition">Posisi Aktif</button>
+            <button onclick="switchJournalTab('manual')" data-j-tab="manual" class="j-tab px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 text-center transition">Jurnal Manual</button>
+            <button onclick="switchJournalTab('connect')" data-j-tab="connect" class="j-tab px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 text-center transition">Koneksi MT5</button>
+          </div>
+
+          <div id="j-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div id="j-panel-targets" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4"></div>
+          <div id="j-panel-positions" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3"></div>
+
+          <div id="j-panel-manual" class="hidden space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+              <div>
+                <h3 class="text-sm font-bold">Tambah Catatan Jurnal Manual</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Tersimpan permanen di database akun Anda.</p>
+              </div>
+              <form onsubmit="addManualJournal(event)" class="space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Tanggal</label>
+                    <input type="date" id="mj-date" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-indigo-500" required />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Pair</label>
+                    <input type="text" id="mj-symbol" placeholder="XAUUSD" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs uppercase focus:outline-none focus:border-indigo-500" required />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Arah</label>
+                    <select id="mj-side" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-indigo-500">
+                      <option value="BUY">BUY</option>
+                      <option value="SELL">SELL</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">PnL ($)</label>
+                    <input type="number" step="0.01" id="mj-pnl" placeholder="85 atau -30" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-indigo-500" required />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Lot</label>
+                    <input type="number" step="0.01" id="mj-lot" value="0.10" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-indigo-500" required />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Setup / Emosi</label>
+                    <input type="text" id="mj-tag" placeholder="Breakout / Tenang" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-indigo-500" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Catatan &amp; Evaluasi</label>
+                  <textarea id="mj-note" rows="2" placeholder="Kenapa ambil posisi ini?" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-indigo-500"></textarea>
+                </div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">+ Simpan ke Jurnal</button>
+              </form>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Riwayat Jurnal Manual</h3>
+                <span id="mj-count" class="text-[11px] text-slate-400">0 Catatan</span>
+              </div>
+              <div id="manual-journal-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div id="j-panel-connect" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold">Koneksi Akun MT5 Investor</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Password dienkripsi AES-256-GCM sebelum disimpan ke database (read-only).</p>
+              <p id="mt5-current-status" class="text-[11px] text-emerald-400 mt-1"></p>
+            </div>
+            <form onsubmit="saveMt5Connection(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Server Broker</label>
+                <input id="mt5-server" type="text" placeholder="Contoh: Exness-MT5Real14" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500" required />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Login ID</label>
+                  <input id="mt5-login" type="text" placeholder="12345678" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500" required />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Investor Password</label>
+                  <input id="mt5-password" type="password" placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500" required />
+                </div>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">Simpan &amp; Sinkronkan Akun</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. PNL GRID VIEW -->
+        <section id="view-pnl" class="hidden space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <p id="pnl-month-heading" class="text-[11px] text-slate-400">Total PnL</p>
+                <div class="flex items-baseline gap-2.5 mt-0.5">
+                  <h3 id="pnl-month-total" class="text-2xl font-bold text-emerald-400">$0.00</h3>
+                  <span id="pnl-month-winrate" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">Winrate 0%</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="changePnlMonth(-1)" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs hover:bg-slate-700 transition">◀</button>
+                <span id="pnl-month-label" class="text-center text-xs font-semibold px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 min-w-[130px]">Desember 2026</span>
+                <button onclick="changePnlMonth(1)" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs hover:bg-slate-700 transition">▶</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center sm:text-left">
+              <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-400">Hari Profit</p>
+                <p id="pnl-stat-win" class="text-sm font-bold text-emerald-400">0 Hari</p>
+              </div>
+              <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-400">Hari Loss</p>
+                <p id="pnl-stat-loss" class="text-sm font-bold text-rose-400">0 Hari</p>
+              </div>
+              <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-400">Best Day</p>
+                <p id="pnl-stat-best" class="text-sm font-bold text-indigo-400">$0.00</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4">
+            <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[10px] font-semibold text-slate-400 mb-2 uppercase">
+              <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+            </div>
+            <div id="pnl-calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+          </div>
+          <div id="pnl-day-detail" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden"></div>
+        </section>
+
+        <!-- 4. INBOX VIEW -->
+        <section id="view-inbox" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <button onclick="switchInboxTab('all')" data-inbox-tab="all" class="inbox-tab px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">Semua</button>
+              <button onclick="switchInboxTab('dm')" data-inbox-tab="dm" class="inbox-tab px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap transition">Pesan (DM)</button>
+              <button onclick="switchInboxTab('notif')" data-inbox-tab="notif" class="inbox-tab px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap transition">Notifikasi</button>
+            </div>
+            <button onclick="markAllInboxRead()" class="text-[11px] font-medium text-indigo-400 hover:underline whitespace-nowrap">Tandai dibaca</button>
+          </div>
+          <div id="inbox-list" class="bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800 overflow-hidden"></div>
+          <div id="inbox-chat-box" class="hidden bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col min-h-[380px]">
+            <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+              <div class="flex items-center gap-2.5">
+                <div id="chat-avatar" class="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-xs text-white">DM</div>
+                <div>
+                  <p id="chat-username" class="text-sm font-semibold">@user</p>
+                  <p class="text-[10px] text-emerald-400">Online</p>
+                </div>
+              </div>
+              <button onclick="closeInboxChat()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">← Kembali</button>
+            </div>
+            <div id="chat-messages" class="flex-1 p-4 space-y-2.5 overflow-y-auto max-h-80 bg-slate-950/40"></div>
+            <form onsubmit="sendInboxReply(event)" class="p-3 border-t border-slate-800 flex items-center gap-2">
+              <input id="chat-input" type="text" placeholder="Tulis pesan..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-indigo-500" required />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Kirim</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5. PROFILE VIEW -->
+        <section id="view-profile" class="hidden space-y-4">
+          <div id="profile-header-card" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl"></div>
+          <div class="flex items-center gap-2 border-b border-slate-800 px-1">
+            <button onclick="switchProfileTab('signals')" data-profile-tab="signals" class="profile-tab px-5 py-2.5 text-xs font-semibold text-white border-b-2 border-indigo-500 transition">📡 Sinyal Saya</button>
+            <button onclick="switchProfileTab('saved')" data-profile-tab="saved" class="profile-tab px-5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition">🔖 Tersimpan</button>
+            <button onclick="openModal('password-modal')" class="ml-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-200 transition">🔑 Ganti Password</button>
+          </div>
+          <div id="profile-signals-box" class="space-y-3"></div>
+        </section>
+
+        <!-- 6. OWNER PANEL VIEW -->
+        <section id="view-owner" class="hidden space-y-4">
+          <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-base shrink-0">👑</div>
+              <div>
+                <p class="text-xs font-bold text-white">Panel Kontrol Owner (Terverifikasi Server)</p>
+                <p class="text-[11px] text-slate-400">Kelola akun, buat user baru, saldo, WD, broadcast &amp; log dana.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="setAppMode('owner')" id="btn-mode-owner" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">👑 Mode Owner</button>
+              <button onclick="setAppMode('regular')" id="btn-mode-regular" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">👤 Tampilan Biasa</button>
+            </div>
+          </div>
+
+          <div id="owner-stats-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- 1. Members + Create Account (OWNER ONLY) -->
+          <div id="owner-sec-members" class="owner-tab-panel space-y-4">
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-emerald-400">➕ Buat Akun Baru (Khusus Owner)</h3>
+                <p class="text-[11px] text-slate-400">Akun yang dibuat langsung aktif dan bisa login menggunakan Username &amp; Password.</p>
+              </div>
+              <form onsubmit="ownerCreateUser(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Username</label>
+                    <input id="new-user-username" type="text" placeholder="contoh: trader_joko" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:outline-none focus:border-emerald-500" required />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Password</label>
+                    <input id="new-user-password" type="password" minlength="6" placeholder="Min. 6 karakter" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:outline-none focus:border-emerald-500" required />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Role</label>
+                    <select id="new-user-role" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:outline-none focus:border-emerald-500">
+                      <option value="member">Member Biasa</option>
+                      <option value="creator">Signal Creator</option>
+                      <option value="owner">Owner</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Saldo Awal ($)</label>
+                    <input id="new-user-balance" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:outline-none focus:border-emerald-500" />
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="new-user-display" type="text" placeholder="Nama tampilan (opsional, misal: Joko Trader)" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:outline-none focus:border-emerald-500" />
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shrink-0 transition">+ Buat Akun</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Daftar Member &amp; Ban Akun</h3>
+                <span id="owner-banned-count" class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/25 font-semibold">0 Banned</span>
+              </div>
+              <form onsubmit="ownerBanByUsername(event)" class="flex gap-2">
+                <input id="owner-ban-user" type="text" placeholder="Ketik @username untuk ban/unban..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs focus:outline-none focus:border-rose-500" required />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 font-semibold text-xs">Ban / Unban</button>
+              </form>
+              <div id="owner-members-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- 2. Transfer Saldo -->
+          <div id="owner-sec-transfer" class="owner-tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <h3 class="text-sm font-bold">💸 Transfer Saldo Internal</h3>
+            <form onsubmit="ownerManualTopUp(event)" class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input id="owner-topup-user" type="text" placeholder="@username tujuan" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+                <select id="owner-topup-type" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                  <option value="credit">➕ Tambah Saldo (Top-Up)</option>
+                  <option value="debit">➖ Potong Saldo (Debit)</option>
+                </select>
+                <input id="owner-topup-amount" type="number" step="0.01" min="1" placeholder="Nominal ($)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="owner-topup-note" type="text" placeholder="Catatan transaksi" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">Proses Transfer</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 3. Withdraw Queue -->
+          <div id="owner-sec-wd" class="owner-tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">↗️ Persetujuan Withdraw (WD)</h3>
+              <span id="owner-wd-count" class="text-[10px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 font-semibold">0 Pending</span>
+            </div>
+            <div id="owner-wd-list" class="space-y-2.5 text-xs"></div>
+          </div>
+
+          <!-- 4. Broadcast -->
+          <div id="owner-sec-broadcast" class="owner-tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <h3 class="text-sm font-bold">📢 Push Notifikasi Broadcast</h3>
+            <form onsubmit="sendOwnerBroadcast(event)" class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input id="owner-broadcast-title" type="text" placeholder="Judul pengumuman" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+                <select id="owner-broadcast-target" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                  <option value="Semua Member">👥 Semua Member</option>
+                  <option value="Signal Creator">📡 Signal Creator</option>
+                </select>
+              </div>
+              <textarea id="owner-broadcast-message" rows="3" placeholder="Isi pengumuman..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required></textarea>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">📢 Kirim Broadcast</button>
+            </form>
+            <div id="owner-broadcast-history" class="space-y-2 pt-3 border-t border-slate-800"></div>
+          </div>
+
+          <!-- 5. Logs -->
+          <div id="owner-sec-logs" class="owner-tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-sm font-bold">📜 Log Aliran Dana</h3>
+              <span id="owner-log-count" class="text-[10px] px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300">0 Transaksi</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-950/80 text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                    <th class="py-2.5 px-4">Waktu</th>
+                    <th class="py-2.5 px-3">Jenis</th>
+                    <th class="py-2.5 px-3">Dari</th>
+                    <th class="py-2.5 px-3">Ke</th>
+                    <th class="py-2.5 px-3 text-right">Nominal</th>
+                    <th class="py-2.5 px-4">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="owner-fund-log-tbody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Nav -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 py-2 flex items-center justify-around z-30"></nav>
+
+    <!-- Owner Bottom Nav -->
+    <nav id="owner-bottom-nav" class="hidden fixed bottom-0 inset-x-0 md:left-60 bg-slate-900/95 backdrop-blur-md border-t border-amber-500/30 px-2 py-2 z-30">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
+        <button onclick="switchOwnerPanelTab('owner-sec-members', this)" class="owner-bnav-btn flex-1 min-w-[60px] flex flex-col items-center gap-1 py-1.5 px-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold text-[10px]"><span>👥</span><span>Akun</span></button>
+        <button onclick="switchOwnerPanelTab('owner-sec-transfer', this)" class="owner-bnav-btn flex-1 min-w-[60px] flex flex-col items-center gap-1 py-1.5 px-2 rounded-xl text-slate-400 border border-transparent text-[10px]"><span>💸</span><span>Transfer</span></button>
+        <button onclick="switchOwnerPanelTab('owner-sec-wd', this)" class="owner-bnav-btn flex-1 min-w-[60px] flex flex-col items-center gap-1 py-1.5 px-2 rounded-xl text-slate-400 border border-transparent text-[10px]"><span>↗️</span><span>WD</span></button>
+        <button onclick="switchOwnerPanelTab('owner-sec-broadcast', this)" class="owner-bnav-btn flex-1 min-w-[60px] flex flex-col items-center gap-1 py-1.5 px-2 rounded-xl text-slate-400 border border-transparent text-[10px]"><span>📢</span><span>Broadcast</span></button>
+        <button onclick="switchOwnerPanelTab('owner-sec-logs', this)" class="owner-bnav-btn flex-1 min-w-[60px] flex flex-col items-center gap-1 py-1.5 px-2 rounded-xl text-slate-400 border border-transparent text-[10px]"><span>📜</span><span>Log Dana</span></button>
+        <button onclick="navigate('feed')" class="shrink-0 flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl bg-slate-800 text-slate-200 text-[10px]"><span>🏠</span><span>Feed</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODALS -->
+  <div id="post-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">Buat Post / Sinyal Trading</h3>
+        <button onclick="closeModal('post-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="publishFeedSignal(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-2">
+          <input id="post-pair" type="text" placeholder="XAUUSD" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 uppercase" required />
+          <input id="post-tf" type="text" value="H1" placeholder="H1" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 uppercase" required />
+          <select id="post-side" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800">
+            <option value="BUY">BUY</option>
+            <option value="SELL">SELL</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="post-entry" type="text" placeholder="Entry" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800" required />
+          <input id="post-sl" type="text" placeholder="Stop Loss" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800" required />
+          <input id="post-tp" type="text" placeholder="Take Profit" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800" required />
+        </div>
+        <textarea id="post-caption" rows="3" placeholder="Alasan entry & manajemen risiko..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Publikasikan Sinyal</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="wd-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">Ajukan Withdraw (Fee 20%)</h3>
+        <button onclick="closeModal('wd-modal')" class="text-slate-400">✕</button>
+      </div>
+      <form onsubmit="submitWithdrawRequest(event)" class="space-y-3">
+        <select id="wd-channel" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <option value="bank">Bank / E-Wallet</option>
+          <option value="usdt_bep20">USDT (BEP20)</option>
+        </select>
+        <input id="wd-amount" type="number" step="0.01" min="10" oninput="updateWdPreview()" placeholder="Nominal (Min $10)" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+        <p id="wd-preview" class="text-[11px] text-amber-300">Fee 20%: $0.00 • Net diterima: $0.00</p>
+        <input id="wd-dest" type="text" placeholder="No. Rekening / Alamat USDT BEP20" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Kirim Pengajuan WD</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="donation-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">❤️ Kirim Donasi ke Creator</h3>
+        <button onclick="closeModal('donation-modal')" class="text-slate-400">✕</button>
+      </div>
+      <form onsubmit="submitDonation(event)" class="space-y-3">
+        <input id="don-creator" type="text" placeholder="@dimas_gold" value="@dimas_gold" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+        <input id="don-amount" type="number" step="0.01" min="1" value="10" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+        <input id="don-note" type="text" placeholder="Pesan dukungan (opsional)" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold">Kirim Donasi</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="password-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">🔑 Ganti Password</h3>
+        <button onclick="closeModal('password-modal')" class="text-slate-400">✕</button>
+      </div>
+      <form onsubmit="submitChangePassword(event)" class="space-y-3">
+        <input id="pw-old" type="password" placeholder="Password lama" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+        <input id="pw-new" type="password" minlength="6" placeholder="Password baru (min 6 karakter)" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800" required />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Simpan Password Baru</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-2xl"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

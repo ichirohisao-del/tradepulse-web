@@ -1,0 +1,14 @@
+{
+  "name": "tradepulse-web",
+  "version": "1.0.0",
+  "description": "TradePulse — Trading Journal & Social Signal with SQLite DB, Username/Password Auth, and Owner-Only Account Provisioning",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

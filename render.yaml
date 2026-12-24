@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: tradepulse-web
+    env: node
+    plan: free
+    buildCommand: "echo No install needed"
+    startCommand: "node --no-warnings server.js"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_SECRET
+        generateValue: true
